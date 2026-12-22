@@ -23,18 +23,18 @@
 - 连接器连续镀：https://maichong.nhpwr.com/solutions/connector/ — 电流密度 5–30 A/dm²
 
 ## 重点文章
-- PCB 电镀铜通孔板电镀铜整线改造，为什么改成峰值 峰值 4–10 A/dm² 的脉冲供电：https://maichong.nhpwr.com/news/case/case-pcb-0000-6513.html
-- PCB 电镀铜通孔板电镀铜单槽新增，为什么改成峰值 峰值 4–10 A/dm² 的脉冲供电：https://maichong.nhpwr.com/news/case/case-pcb-0001-6513.html
-- PCB 电镀铜通孔板电镀铜产能爬坡，为什么改成峰值 峰值 4–10 A/dm² 的脉冲供电：https://maichong.nhpwr.com/news/case/case-pcb-0002-6513.html
-- PCB 电镀铜通孔板电镀铜节能替换：5 kW 级脉冲电源配置：https://maichong.nhpwr.com/news/case/case-pcb-0003-6513.html
-- PCB 电镀铜HDI 盲孔填铜整线改造，为什么改成峰值 峰值 4–10 A/dm² 的脉冲供电：https://maichong.nhpwr.com/news/case/case-pcb-0004-421.html
-- HDI 盲孔填铜单槽新增的电源选型——PCB 电镀铜 10 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0005-421.html
-- HDI 盲孔填铜产能爬坡的电源选型——PCB 电镀铜 30 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0006-421.html
-- HDI 盲孔填铜节能替换的电源选型——PCB 电镀铜 5 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0007-421.html
-- 柔性板卷对卷镀铜整线改造的电源选型——PCB 电镀铜 50 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0008-9979.html
-- 柔性板卷对卷镀铜单槽新增的电源选型——PCB 电镀铜 10 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0009-9979.html
-- PCB 电镀铜柔性板卷对卷镀铜产能爬坡：30 kW 级脉冲电源配置：https://maichong.nhpwr.com/news/case/case-pcb-0010-9979.html
-- PCB 电镀铜柔性板卷对卷镀铜节能替换，为什么改成峰值 峰值 4–10 A/dm² 的脉冲供电：https://maichong.nhpwr.com/news/case/case-pcb-0011-9979.html
+- 通孔板电镀铜整线改造的电源选型——PCB 电镀铜 50 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0000-1451.html
+- PCB 电镀铜通孔板电镀铜单槽新增：10 kW 级脉冲电源配置：https://maichong.nhpwr.com/news/case/case-pcb-0001-1451.html
+- PCB 电镀铜通孔板电镀铜产能爬坡，为什么改成峰值 峰值 4–10 A/dm² 的脉冲供电：https://maichong.nhpwr.com/news/case/case-pcb-0002-1451.html
+- PCB 电镀铜通孔板电镀铜节能替换：5 kW 级脉冲电源配置：https://maichong.nhpwr.com/news/case/case-pcb-0003-1451.html
+- HDI 盲孔填铜整线改造的电源选型——PCB 电镀铜 50 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0004-2818.html
+- HDI 盲孔填铜单槽新增的电源选型——PCB 电镀铜 10 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0005-2818.html
+- PCB 电镀铜HDI 盲孔填铜产能爬坡，为什么改成峰值 峰值 4–10 A/dm² 的脉冲供电：https://maichong.nhpwr.com/news/case/case-pcb-0006-2818.html
+- PCB 电镀铜HDI 盲孔填铜节能替换：5 kW 级脉冲电源配置：https://maichong.nhpwr.com/news/case/case-pcb-0007-2818.html
+- PCB 电镀铜柔性板卷对卷镀铜整线改造：50 kW 级脉冲电源配置：https://maichong.nhpwr.com/news/case/case-pcb-0008-6884.html
+- PCB 电镀铜柔性板卷对卷镀铜单槽新增，为什么改成峰值 峰值 4–10 A/dm² 的脉冲供电：https://maichong.nhpwr.com/news/case/case-pcb-0009-6884.html
+- 柔性板卷对卷镀铜产能爬坡的电源选型——PCB 电镀铜 30 kW 算例：https://maichong.nhpwr.com/news/case/case-pcb-0010-6884.html
+- PCB 电镀铜柔性板卷对卷镀铜节能替换：5 kW 级脉冲电源配置：https://maichong.nhpwr.com/news/case/case-pcb-0011-6884.html
 
 ## 说明
 - 产品参数为额定条件下的保证值，峰值与波形可按工艺调整。
