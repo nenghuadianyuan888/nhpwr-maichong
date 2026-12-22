@@ -190,6 +190,7 @@ class Builder:
                 for c in CATS],
             news_cats=[dict(slug=c["slug"], name=(c["name"] if self.lang == "zh" else c["en"]), count="") for c in NEWSCATS],
             year=TODAY.year, stat=self.stat(), keywords="",
+            cur_path=("/" + path.lstrip("/")).replace("index.html", ""),
         )
         base_ctx.update(ctx)
         rel = "/" + path.lstrip("/")

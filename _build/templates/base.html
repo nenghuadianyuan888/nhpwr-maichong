@@ -53,6 +53,7 @@
   </ul>
   <button class="burger" id="burger" aria-label="{% if lang=='zh' %}菜单{% else %}Menu{% endif %}"><span></span><span></span><span></span></button>
   <div class="hd-cta">
+    <a class="lang-sw" href="https://{{ site.sub }}.nhpwr.com{% if lang=='zh' %}/en{{ cur_path }}{% else %}{{ cur_path or '/' }}{% endif %}" hreflang="{% if lang=='zh' %}en{% else %}zh-CN{% endif %}" style="margin-right:12px;font-size:13px;font-weight:600;color:#5b6b7c;border:1px solid #d7e0ea;border-radius:16px;padding:4px 10px;white-space:nowrap">{% if lang=='zh' %}EN{% else %}中文{% endif %}</a>
     <div class="hd-tel"><span>{% if lang=='zh' %}全国服务热线{% else %}HOTLINE{% endif %}</span><b>{{ co.tel }}</b></div>
     <a class="btn btn-pri" href="{{ base }}/contact/">{% if lang=='zh' %}获取选型方案{% else %}Get a Quote{% endif %}</a>
   </div>
