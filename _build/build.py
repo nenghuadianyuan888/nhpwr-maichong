@@ -19,6 +19,58 @@ SITE_ROOT = os.environ.get("NH_OUT")          # 站点输出根（CI 内直接�
 _T = os.environ.get("NH_TODAY")
 TODAY = datetime.date(*[int(x) for x in _T.split("-")]) if _T else datetime.date(2026, 12, 22)
 
+# 单个 sitemap 上限：协议硬限 50,000 条 URL / 50 MB（未压缩），留余量自动分片
+SITEMAP_MAX_URLS = 45000
+SITEMAP_MAX_BYTES = 45 * 1024 * 1024
+
+
+def _sm_head():
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+
+
+def write_sitemap_section(out_dir, name, urls, base):
+    """写一类 sitemap，超限自动分页；返回写入的文件名列表（不含目录，供索引使用）。
+
+    未超限时仍写 name.xml（保持旧地址不变）；超限时写 name-1.xml、name-2.xml……
+    返回的列表可直接拼进 sitemap 索引。
+    """
+    import glob as _glob
+    head, tail = _sm_head(), "</urlset>"
+    for old in _glob.glob(os.path.join(out_dir, f"{name}*.xml")):
+        os.remove(old)
+
+    def row(u):
+        return (f"<url><loc>{base}{u[0]}</loc><lastmod>{u[1]}</lastmod>"
+                f"<changefreq>{u[3]}</changefreq><priority>{u[2]:.1f}</priority></url>")
+
+    chunks, cur, size = [], [], len(head) + len(tail)
+    for u in urls:
+        r = row(u)
+        b = len(r.encode("utf-8"))
+        if cur and (len(cur) >= SITEMAP_MAX_URLS or size + b > SITEMAP_MAX_BYTES):
+            chunks.append(cur)
+            cur, size = [], len(head) + len(tail)
+        cur.append(r)
+        size += b
+    if cur or not chunks:
+        chunks.append(cur)
+
+    names = []
+    for i, rows in enumerate(chunks, 1):
+        fn = f"{name}.xml" if len(chunks) == 1 else f"{name}-{i}.xml"
+        with open(os.path.join(out_dir, fn), "w", encoding="utf-8") as f:
+            f.write(head + "".join(rows) + tail)
+        names.append(fn)
+    return names
+
+
+def sitemap_index(names, base, now):
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            + "".join(f"<sitemap><loc>{base}/{n}</loc><lastmod>{now}</lastmod></sitemap>"
+                      for n in names) + "</sitemapindex>")
+
 CATS = [
     dict(slug="pulse-plating", name="脉冲电镀电源", en="Pulse Plating Power Supplies",
          code="PS", img="b/ps-mid-1", desc="单向方波脉冲，峰值可达直流 3 倍，用于五金、PCB 与阳极氧化", desc_en="Unipolar pulsed output with peak up to 3× DC, for hardware, PCB and anodising lines"),
@@ -891,19 +943,30 @@ class Builder:
         }, ensure_ascii=False)
 
     def rewrite_root_index(self):
+        """根索引按磁盘上真实存在的 sitemap 分片重建（分页后自动收录 sitemap-products-1/2…）。"""
         root_dir = SITE_ROOT or os.path.join(ROOT, "sites", self.sub)
-        fp = os.path.join(root_dir, "sitemap.xml")
-        if not os.path.isfile(fp):
-            return
         now = TODAY.isoformat()
         base = site_url(self.site)
-        names = ["sitemap-pages", "sitemap-products", "sitemap-news",
-                 "en/sitemap-pages", "en/sitemap-products", "en/sitemap-news"]
-        idx = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-               + "".join(f"<sitemap><loc>{base}/{n}.xml</loc><lastmod>{now}</lastmod></sitemap>" for n in names)
-               + "</sitemapindex>")
-        with open(fp, "w", encoding="utf-8") as f:
-            f.write(idx)
+        order = {"pages": 0, "products": 1, "news": 2}
+
+        def collect(sub):
+            d = os.path.join(root_dir, sub) if sub else root_dir
+            if not os.path.isdir(d):
+                return []
+            out = []
+            for fn in os.listdir(d):
+                if not (fn.startswith("sitemap-") and fn.endswith(".xml")):
+                    continue
+                key = fn[len("sitemap-"):-len(".xml")]      # pages / products-2 …
+                parts = key.split("-")
+                kind = parts[0]
+                num = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 1
+                out.append(((order.get(kind, 9), num), (sub + "/" + fn) if sub else fn))
+            return sorted(out)
+
+        names = [rel for _, rel in collect("")] + [rel for _, rel in collect("en")]
+        with open(os.path.join(root_dir, "sitemap.xml"), "w", encoding="utf-8") as f:
+            f.write(sitemap_index(names, base, now))
 
     # ---------- seo files ----------
     def build_seo(self):
@@ -913,24 +976,19 @@ class Builder:
         news_urls = [u for u in self.urls if u[0].startswith("/news/")]
         page_urls = [u for u in self.urls if not u[0].startswith(("/products/", "/news/"))]
 
-        def sm(urls):
-            rows = "".join(
-                f"<url><loc>{base}{u[0]}</loc><lastmod>{u[1]}</lastmod>"
-                f"<changefreq>{u[3]}</changefreq><priority>{u[2]:.1f}</priority></url>" for u in urls)
-            return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>'
-
         os.makedirs(self.out, exist_ok=True)
-        open(os.path.join(self.out, "sitemap-products.xml"), "w", encoding="utf-8").write(sm(prod_urls))
-        open(os.path.join(self.out, "sitemap-news.xml"), "w", encoding="utf-8").write(sm(news_urls))
-        open(os.path.join(self.out, "sitemap-pages.xml"), "w", encoding="utf-8").write(sm(page_urls))
+        written = []
+        written += write_sitemap_section(self.out, "sitemap-pages", page_urls, base)
+        written += write_sitemap_section(self.out, "sitemap-products", prod_urls, base)
+        written += write_sitemap_section(self.out, "sitemap-news", news_urls, base)
         now = TODAY.strftime("%Y-%m-%d")
-        names = ["sitemap-pages", "sitemap-products", "sitemap-news"]
+        prefix = "" if self.lang == "zh" else "en/"
+        names = [prefix + fn for fn in written]
         if self.lang == "zh" and os.path.isdir(os.path.join(self.out, "en")):
-            names += [f"en/sitemap-{n}" for n in ("pages", "products", "news")]
-        idx = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-               + "".join(f"<sitemap><loc>{base}/{n}.xml</loc><lastmod>{now}</lastmod></sitemap>"
-                         for n in names) + "</sitemapindex>")
-        open(os.path.join(self.out, "sitemap.xml"), "w", encoding="utf-8").write(idx)
+            names += [f"en/{fn}" for fn in sorted(os.listdir(os.path.join(self.out, "en")))
+                      if fn.startswith("sitemap-") and fn.endswith(".xml")]
+        open(os.path.join(self.out, "sitemap.xml"), "w", encoding="utf-8").write(
+            sitemap_index(names, base, now))
         open(os.path.join(self.out, "robots.txt"), "w", encoding="utf-8").write(
             f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n")
 
