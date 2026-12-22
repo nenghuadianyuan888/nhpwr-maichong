@@ -302,11 +302,23 @@ class Builder:
                     shutil.rmtree(dst)
                 shutil.move(src, dst)
                 keepmap[name] = dst
+        # 保留搜索引擎验证文件（Bing / Google），否则每日重建会把它们删掉导致掉验证
+        keepfiles = {}
+        if os.path.isdir(self.out):
+            for fn in os.listdir(self.out):
+                if fn == "BingSiteAuth.xml" or (fn.startswith("google") and fn.endswith(".html")):
+                    src = os.path.join(self.out, fn)
+                    if os.path.isfile(src):
+                        dst = self.out.rstrip("/") + ".save_f_" + fn
+                        shutil.copy2(src, dst)
+                        keepfiles[fn] = dst
         if os.path.exists(self.out):
             shutil.rmtree(self.out)
         os.makedirs(self.out)
         for name, dst in keepmap.items():
             shutil.move(dst, os.path.join(self.out, name))
+        for fn, dst in keepfiles.items():
+            shutil.move(dst, os.path.join(self.out, fn))
         shutil.copytree(ASSETS, os.path.join(self.out, "assets"),
                         ignore=shutil.ignore_patterns("cut"))
         for f in os.listdir(os.path.join(self.out, "assets", "img")):
