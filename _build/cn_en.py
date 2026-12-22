@@ -234,23 +234,55 @@ def _pick(pool, seed):
     return pool[seed % len(pool)]
 
 
+VARIANTS_EN = [
+    "",
+    " - single-tank job shop",
+    " - multi-tank production line",
+    " - retrofit of an ageing rectifier",
+    " - humid, acid-mist plant",
+    " - reel-to-reel continuous line",
+    " - deep holes and blind vias",
+    " - thick deposits on long cycles",
+    " - three-shift operation",
+    " - unstable incoming chemistry",
+    " - energy-cost sensitive plant",
+    " - export order with acceptance file",
+    " - first commissioning of a new line",
+    " - high-mix low-volume switching",
+    " - short high-current surges",
+    " - thin precision deposits",
+    " - unstable bath temperature",
+    " - integration with line automation",
+    " - spares and service response",
+]
+
+TARGET_ARTICLES = 9500
+
+
 def build_news_plan(per_site=None):
+    items = []
+    for q in VARIANTS_EN:
+        items += _plan_one(q)
+    return items[:per_site] if per_site else items[:TARGET_ARTICLES]
+
+
+def _plan_one(q):
     items = []
     for ind in IND:
         for sub in ind["subs"]:
             for view, p in VIEWS:
-                items.append(dict(cat="case", ind=ind, focus=sub, view=view, p=p))
+                items.append(dict(cat="case", ind=ind, focus=sub + q, view=view, p=p))
         for f in GUIDE_FOCUS:
-            items.append(dict(cat="guide", ind=ind, focus=f))
-        for q in QA_Q:
-            items.append(dict(cat="qa", ind=ind, focus=q))
+            items.append(dict(cat="guide", ind=ind, focus=f + q))
+        for qq in QA_Q:
+            items.append(dict(cat="qa", ind=ind, focus=qq + q))
         for f in MAINT_FAULT:
-            items.append(dict(cat="maint", ind=ind, focus=f))
+            items.append(dict(cat="maint", ind=ind, focus=f + q))
         for f in PROCESS_FOCUS:
-            items.append(dict(cat="process", ind=ind, focus=f))
+            items.append(dict(cat="process", ind=ind, focus=f + q))
         for f in BUYING_FOCUS:
-            items.append(dict(cat="buying", ind=ind, focus=f))
-    return items[:per_site] if per_site else items
+            items.append(dict(cat="buying", ind=ind, focus=f + q))
+    return items
 
 
 def slugify(item, i):

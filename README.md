@@ -8,7 +8,7 @@
 
 ```
 index.html                 首页
-products/                  产品中心（6 条产品线，500 个型号详情页）
+products/                  产品中心（6 条产品线，9500 个型号详情页）
 solutions/                 应用方案（6 个行业）
 news/                      资讯中心（500 篇，6 个栏目）
 about/ contact/ faq/       公司页

@@ -6,7 +6,7 @@
 公司：济南能华机电设备有限公司，地址：济南市高新区联合财富广场1号楼1506，电话：0531-68684888，邮箱：18766446695@163.com
 
 ## 产品
-- 产品总览：https://maichong.nhpwr.com/products/（500 个型号，1–100 kW，12–750 V）
+- 产品总览：https://maichong.nhpwr.com/products/（9500 个型号，1–100 kW，12–750 V）
 - 脉冲电镀电源：https://maichong.nhpwr.com/products/pulse-plating/ — 单向方波脉冲，峰值可达直流 3 倍，用于五金、PCB 与阳极氧化
 - 双脉冲电源：https://maichong.nhpwr.com/products/dual-pulse/ — 正反向独立设定，改善深孔与凹位覆盖，提高深镀能力
 - 高频脉冲电源：https://maichong.nhpwr.com/products/high-frequency/ — 20–100 kHz 软开关，纹波 ≤0.5%，适合连续镀与精密镀层

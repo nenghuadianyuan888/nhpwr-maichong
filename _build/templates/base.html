@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#0a1a2f">
 <link rel="icon" href="{{ base }}/assets/logo.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{% if lang=='zh' %}{{ site.cn_name }}资讯{% else %}{{ site.en_head }} news{% endif %}" href="{{ base }}/rss.xml">
-<style>{{ css|safe }}</style>
+<link rel="stylesheet" href="{{ base }}/assets/style.css">
 {% for j in jsonld %}<script type="application/ld+json">{{ j|safe }}</script>{% endfor %}
 </head>
 <body class="{{ 'en' if lang=='en' else '' }}">

@@ -72,26 +72,44 @@ def volt_class(v):
         return "中压常规"
     return "高压输出"
 
+POWERS_BIG = [1, 2, 3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100,
+              125, 150, 200, 250, 300, 350, 400, 450, 500]
+
+_VLOW = list(range(6, 121, 2)) + list(range(125, 401, 5))
+_VHIGH = list(range(250, 801, 5))
+_VMID = list(range(12, 241, 2)) + list(range(245, 601, 5))
+
+VOLTS_BIG = {"PS": _VLOW, "DPS": _VLOW, "HPS": _VLOW, "MAO": _VHIGH, "PE": _VMID}
+
+TARGET_PRODUCTS = 9500
+
+
+PER_SERIES = TARGET_PRODUCTS // len(SERIES)
+
+
 def build_products(site, limit=None):
-    """返回 500 个产品（5 系列 × 10 功率 × 10 电压）。"""
-    out = []
-    idx = 0
+    """参数矩阵：5 个系列各 1900 个型号（功率档 × 电压档，按电流可行性筛选）。"""
+    out, idx = [], 0
     for s in SERIES:
-        for p in POWERS:
-            for v in s["volt"]:
-                idx += 1
+        rows = []
+        for p in POWERS_BIG:
+            for v in VOLTS_BIG[s["code"]]:
                 i, _ = current_of(p, v)
-                model = f"NH-{s['code']}{p:03d}-{v}"
-                out.append(dict(
-                    id=idx, series=s, p=p, v=v, i=i, model=model,
-                    cooling=cooling_of(i) if s["code"] != "MAO" else ("水冷" if p >= 30 else "风冷"),
-                    structure=structure_of(p, i),
-                    cat=s["cat"],
-                    slug=f"{model.lower()}.html",
-                ))
-                if limit and len(out) >= limit:
-                    return out
-    return out
+                if not (3 <= i <= 6000):
+                    continue
+                rows.append((p, v, i))
+        rows = rows[:PER_SERIES]
+        for p, v, i in rows:
+            idx += 1
+            model = f"NH-{s['code']}{p:03d}-{v}"
+            out.append(dict(
+                id=idx, series=s, p=p, v=v, i=i, model=model,
+                cooling=cooling_of(i) if s["code"] != "MAO" else ("水冷" if p >= 30 else "风冷"),
+                structure=structure_of(p, i),
+                cat=s["cat"],
+                slug=f"{model.lower()}.html",
+            ))
+    return out[:limit] if limit else out
 
 # ---------------- 文案片段 ----------------
 OVERVIEW = [

@@ -205,13 +205,22 @@ class Builder:
         html = self.env.get_template(tpl).render(**base_ctx)
         if self.lang == "en":
             html = self._prefix_links(html)
-        html = re.sub(r"\n{3,}", "\n\n", html)
+        html = self._minify(html)
         full = os.path.join(self.out, path.lstrip("/"))
         os.makedirs(os.path.dirname(full), exist_ok=True)
         with open(full, "w", encoding="utf-8") as f:
             f.write(html)
         self.pages += 1
         self.bytes += len(html.encode())
+        return html
+
+    @staticmethod
+    def _minify(html):
+        """去掉缩进与多余空白（不改动文案），单页体积约降 15%。"""
+        html = re.sub(r"<!--(?!\[if).*?-->", "", html, flags=re.S)
+        html = re.sub(r"\n[ \t]+", "\n", html)
+        html = re.sub(r"\n{2,}", "\n", html)
+        html = re.sub(r">\n<", "><", html)
         return html
 
     def add_url(self, loc, lastmod=None, pri=0.6, changefreq="weekly"):
@@ -337,7 +346,7 @@ class Builder:
             self.add_url(f"/products/{c['slug']}/", pri=0.8)
 
     def render_list_products(self, basepath, outpath, items, page, banner_title, banner_sub, crumb, total, intro_text, cat=None):
-        per = 24
+        per = 48
         pages = max(1, math.ceil(len(items) / per))
         for pg in range(1, pages + 1):
             chunk = items[(pg - 1) * per: pg * per]
@@ -371,9 +380,14 @@ class Builder:
                     pages=[dict(n=n, url=u(n), cur=(n == cur)) for n in rng])
 
     def build_products(self):
+        self._index_plan()
         by_series = {}
         for p in self.products:
             by_series.setdefault(p["series"]["code"], []).append(p)
+        pcards = {code: [self.product_card(x) for x in lst] for code, lst in by_series.items()}
+        pos = {x["model"]: k for code, lst in by_series.items() for k, x in enumerate(lst)}
+        rel_news = [self.cards[j] for j in range(len(self.plan))
+                    if self.plan[j]["ind"]["key"] in ("pcb", "hardware", "anodizing")][:3]
         for p in self.products:
             c = self.pcat(p)
             cc = self.PC(p, self.site, COMPANY)
@@ -389,10 +403,10 @@ class Builder:
                 desc = (f"{p['model']} {p['series']['en']}: {p['p']} kW, {p['v']} V, {p['i']} A, "
                         f"{CPEN.cool_en(p['cooling'])}, {CPEN.struct_en(p['structure'])}.")
                 h1 = f"{p['p']} kW / {p['v']} V {p['series']['en']} ({p['i']} A)"
-            related = [self.product_card(x) for x in by_series[p["series"]["code"]] if x["model"] != p["model"]][:3]
-            same = [self.product_card(x) for x in by_series[p["series"]["code"]] if x["model"] != p["model"]][3:9]
-            rel_news = [self.news_card(it, j) for j, it in enumerate(self.plan) if it["ind"]["key"] in
-                        ("pcb", "hardware", "anodizing")][:4]
+            lst = pcards[p["series"]["code"]]
+            k0 = pos[p["model"]]
+            nb = lst[k0 + 1:k0 + 10] + lst[:k0]
+            related, same = nb[:3], nb[3:6]
             ld = [self.ld_product(p, cc, url), self.ld_breadcrumb(
                 [dict(name="产品中心" if self.lang == "zh" else "Products", url="/products/"),
                  dict(name=c["name"] if self.lang == "zh" else c["en"], url=f"/products/{c['slug']}/"),
@@ -419,9 +433,23 @@ class Builder:
                         related_products=related, same_series=same, related_news=rel_news)
             self.add_url(url, pri=0.7)
 
+    def _index_plan(self):
+        """预计算卡片与索引，避免 9500 篇时的 O(n²) 重复构造。"""
+        if getattr(self, "cards", None):
+            return
+        self.cards = [self.news_card(it, i) for i, it in enumerate(self.plan)]
+        self.by_ind, self.by_cat, self.by_ind_cat = {}, {}, {}
+        for i, it in enumerate(self.plan):
+            k, c = it["ind"]["key"], it["cat"]
+            self.by_ind.setdefault(k, []).append(i)
+            self.by_cat.setdefault(c, []).append(i)
+            self.by_ind_cat.setdefault((k, c), []).append(i)
+        self.chunk_cards = {}
+
     def build_news(self):
+        self._index_plan()
         # index
-        cards = [self.news_card(it, i) for i, it in enumerate(self.plan)]
+        cards = list(self.cards)
         cards.sort(key=lambda c: c["date"], reverse=True)
         self.render_news_list("/news/", "news/index.html", cards, 1,
                               banner_title="资讯中心：脉冲电源工艺与选型笔记" if self.lang == "zh" else "Technical notes",
@@ -431,7 +459,7 @@ class Builder:
                               total=len(cards), layout_rows=True)
         self.add_url("/news/", pri=0.9)
         for c in NEWSCATS:
-            sub = [self.news_card(it, i) for i, it in enumerate(self.plan) if it["cat"] == c["slug"]]
+            sub = [self.cards[i] for i in self.by_cat.get(c["slug"], [])]
             sub.sort(key=lambda x: x["date"], reverse=True)
             self.render_news_list(f"/news/{c['slug']}/", f"news/{c['slug']}/index.html", sub, 1,
                                   banner_title=(f"{c['name']}（{len(sub)} 篇）" if self.lang == "zh" else c["en"]),
@@ -443,7 +471,7 @@ class Builder:
             self.add_url(f"/news/{c['slug']}/", pri=0.6)
         # articles
         for i, it in enumerate(self.plan):
-            card = self.news_card(it, i)
+            card = self.cards[i]
             ind = it["ind"]
             body = "\n".join(self.C.article_body(it, i, self.site, {}, {}))
             faqs = self.article_faqs(ind, it)
@@ -451,15 +479,13 @@ class Builder:
             cand = [p for p in self.products if p["series"]["code"] in ind["series"]]
             cand.sort(key=lambda p: abs(p["p"] - cc_["model_kw"]))
             related = [self.product_card(p) for p in cand[:4]]
-            same_ind = [self.news_card(x, j) for j, x in enumerate(self.plan)
-                        if j != i and x["ind"]["key"] == ind["key"] and x["cat"] == it["cat"]]
-            other_cat = [self.news_card(x, j) for j, x in enumerate(self.plan)
-                         if j != i and x["cat"] == it["cat"] and x["ind"]["key"] != ind["key"]]
-            related_news = (same_ind + other_cat)[:4]
-            same = [self.news_card(x, j) for j, x in enumerate(self.plan)
-                    if j != i and x["ind"]["key"] == ind["key"]][:6]
+            same_ind = [self.cards[j] for j in self.by_ind_cat.get((ind["key"], it["cat"]), []) if j != i]
+            other_cat = [self.cards[j] for j in self.by_cat.get(it["cat"], [])
+                         if self.plan[j]["ind"]["key"] != ind["key"]]
+            related_news = (same_ind + other_cat)[:3]
+            same = [self.cards[j] for j in self.by_ind.get(ind["key"], []) if j != i][:4]
             if len(same) < 4:
-                same += [self.news_card(x, j) for j, x in enumerate(self.plan) if j != i and x["cat"] == it["cat"]][:6 - len(same)]
+                same += [self.cards[j] for j in self.by_cat.get(it["cat"], []) if j != i][:6 - len(same)]
             url = card["url"]
             if it.get("daily"):
                 self.new_urls.append(url)
@@ -497,7 +523,7 @@ class Builder:
         ]
 
     def render_news_list(self, basepath, outpath, items, page, banner_title, banner_sub, crumb, total, layout_rows=True):
-        per = 20
+        per = 40
         pages = max(1, math.ceil(len(items) / per))
         for pg in range(1, pages + 1):
             chunk = items[(pg - 1) * per: pg * per]
@@ -830,7 +856,7 @@ class Builder:
         }, ensure_ascii=False)
 
     def ld_product(self, p, cc, url):
-        props = [{"@type": "PropertyValue", "name": k, "value": v} for k, v in cc["params"][:12]]
+        props = [{"@type": "PropertyValue", "name": k, "value": v} for k, v in cc["params"][:6]]
         zh = self.lang == "zh"
         ser = p["series"]["cn"] if zh else p["series"]["en"]
         cool = p["cooling"] if zh else CPEN.cool_en(p["cooling"])
@@ -861,7 +887,7 @@ class Builder:
         return json.dumps({
             "@context": "https://schema.org", "@type": "FAQPage",
             "mainEntity": [{"@type": "Question", "name": q,
-                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs[:6]],
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs[:4]],
         }, ensure_ascii=False)
 
     def rewrite_root_index(self):

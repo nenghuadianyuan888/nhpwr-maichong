@@ -138,24 +138,48 @@ TITLE_QA = ["{q}？——{name}工况下的实用答案", "{name}：{q}"]
 def _pick(pool, seed):
     return pool[seed % len(pool)]
 
+# 态势变体：同一主题在不同产线条件下展开，用于内容扩量与长尾覆盖
+VARIANTS_ZH = [
+    "",
+    "（单槽小批量）",
+    "（多槽并联产线）",
+    "（老旧整流柜改造）",
+    "（高湿酸雾车间）",
+    "（连续镀与卷对卷）",
+    "（深孔与盲孔工件）",
+    "（厚镀层长周期）",
+    "（三班连续生产）",
+    "（来料批次波动大）",
+    "（能耗与电费敏感）",
+    "（出口订单与验收文件）",
+    "（新建产线首调）",
+    "（小批量多品种切换）",
+    "（大电流短时冲击）",
+    "（精密薄镀层）",
+    "（槽液温度波动）",
+    "（自动化产线集成）",
+    "（备件与售后响应）",
+]
+
+
 def build_news_plan(per_site=None):
-    """生成 500 条选题：行业 × 类别。"""
+    """生成 9500 条选题：19 个态势变体 × 行业 × 类别。"""
     items = []
-    for ind in IND:
-        for sub in ind["sub"]:
-            for vi, (view, p_kw) in enumerate(CASE_VIEWS):
-                items.append(dict(cat="case", ind=ind, focus=sub, view=view, p=p_kw))
-        for f in GUIDE_FOCUS:
-            items.append(dict(cat="guide", ind=ind, focus=f))
-        for q in QA_Q:
-            items.append(dict(cat="qa", ind=ind, focus=q))
-        for f in MAINT_FAULT:
-            items.append(dict(cat="maint", ind=ind, focus=f))
-        for f in PROCESS_FOCUS:
-            items.append(dict(cat="process", ind=ind, focus=f))
-        for f in BUYING_FOCUS:
-            items.append(dict(cat="buying", ind=ind, focus=f))
-    assert len(items) == 500, len(items)
+    for q in VARIANTS_ZH:
+        for ind in IND:
+            for sub in ind["sub"]:
+                for vi, (view, p_kw) in enumerate(CASE_VIEWS):
+                    items.append(dict(cat="case", ind=ind, focus=sub + q, view=view, p=p_kw))
+            for f in GUIDE_FOCUS:
+                items.append(dict(cat="guide", ind=ind, focus=f + q))
+            for qq in QA_Q:
+                items.append(dict(cat="qa", ind=ind, focus=qq + q))
+            for f in MAINT_FAULT:
+                items.append(dict(cat="maint", ind=ind, focus=f + q))
+            for f in PROCESS_FOCUS:
+                items.append(dict(cat="process", ind=ind, focus=f + q))
+            for f in BUYING_FOCUS:
+                items.append(dict(cat="buying", ind=ind, focus=f + q))
     return items[:per_site] if per_site else items
 
 def _stable(t):
