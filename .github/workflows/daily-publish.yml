@@ -1,0 +1,73 @@
+name: Daily publish (10 articles/day)
+
+# 站内定时发布后台：
+# 1) 每天 UTC 01:10（北京时间 09:10）用仓库内 _build/ 生成器重建站点，
+#    英文站解锁当天应上线的 10 篇文章（cn_en.daily_due），中文站同步刷新；
+# 2) 自动重写 sitemap.xml / sitemap-news.xml / rss.xml / llms.txt / JSON-LD；
+# 3) 把本次新增 URL 提交 IndexNow（Bing / Yandex / Seznam / Naver）。
+on:
+  schedule:
+    - cron: "10 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install --quiet jinja2
+
+      - name: Build zh site
+        env:
+          NH_ROOT: ${{ github.workspace }}
+          NH_TPL: ${{ github.workspace }}/_build/templates
+          NH_ASSETS: ${{ github.workspace }}/_build/assets
+          NH_OUT: ${{ github.workspace }}
+          NH_DAILY: "1"
+        run: |
+          export NH_TODAY=$(date -u +%F)
+          export NH_NEXT_RUN="01:10 UTC daily"
+          python3 _build/build.py maichong
+
+      - name: Build en site
+        env:
+          NH_ROOT: ${{ github.workspace }}
+          NH_TPL: ${{ github.workspace }}/_build/templates
+          NH_ASSETS: ${{ github.workspace }}/_build/assets
+          NH_OUT: ${{ github.workspace }}
+          NH_DAILY: "1"
+        run: |
+          export NH_TODAY=$(date -u +%F)
+          export NH_NEXT_RUN="01:10 UTC daily"
+          python3 _build/build.py maichong --lang en
+
+      - name: Commit and push
+        run: |
+          git config user.email site@nhpwr.com
+          git config user.name nhpwr-bot
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to publish today"
+          else
+            git commit -m "chore(publish): daily build $(date -u +%F) - 10 new articles"
+            git push
+          fi
+
+      - name: Submit new URLs to IndexNow
+        run: |
+          python3 scripts/indexnow.py --only-new || true
