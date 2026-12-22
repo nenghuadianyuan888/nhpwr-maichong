@@ -1,0 +1,42 @@
+# 脉冲电源 - 济南能华机电设备有限公司
+
+> 单脉冲、双脉冲、高频脉冲、微弧氧化与脉冲电解电源，1–100 kW 全功率段可按槽液、镀层与工艺节拍定制。
+
+站点：https://maichong.nhpwr.com/en/　语言：zh-CN（英文版 https://maichong.nhpwr.com/en/）
+公司：济南能华机电设备有限公司，地址：济南市高新区联合财富广场1号楼1506，电话：0531-68684888，邮箱：18766446695@163.com
+
+## 产品
+- 产品总览：https://maichong.nhpwr.com/en/products/（500 个型号，1–100 kW，12–750 V）
+- 脉冲电镀电源：https://maichong.nhpwr.com/en/products/pulse-plating/ — 单向方波脉冲，峰值可达直流 3 倍，用于五金、PCB 与阳极氧化
+- 双脉冲电源：https://maichong.nhpwr.com/en/products/dual-pulse/ — 正反向独立设定，改善深孔与凹位覆盖，提高深镀能力
+- 高频脉冲电源：https://maichong.nhpwr.com/en/products/high-frequency/ — 20–100 kHz 软开关，纹波 ≤0.5%，适合连续镀与精密镀层
+- 微弧氧化电源：https://maichong.nhpwr.com/en/products/micro-arc/ — 双极性高压脉冲 400–750 V，铝镁钛表面原位生长陶瓷膜
+- 脉冲电解电源：https://maichong.nhpwr.com/en/products/pulse-electrolysis/ — 换向脉冲降低槽压 10–20%，用于电絮凝、电解氧化与金属回收
+- 大功率脉冲电源：https://maichong.nhpwr.com/en/products/high-power/ — 30–100 kW 整线集中供电，模块并联、可降额运行
+
+## 应用方案
+- PCB 电镀铜：https://maichong.nhpwr.com/en/solutions/pcb-plating/ — 电流密度 2–5 A/dm²
+- 五金挂镀：https://maichong.nhpwr.com/en/solutions/hardware-plating/ — 电流密度 2–6 A/dm²
+- 铝型材阳极氧化：https://maichong.nhpwr.com/en/solutions/anodizing/ — 电流密度 1.2–1.8 A/dm²
+- 微弧氧化：https://maichong.nhpwr.com/en/solutions/micro-arc/ — 电流密度 5–20 A/dm²
+- 电絮凝污水：https://maichong.nhpwr.com/en/solutions/wastewater/ — 电流密度 10–30 mA/cm²
+- 连接器连续镀：https://maichong.nhpwr.com/en/solutions/connector/ — 电流密度 5–30 A/dm²
+
+## 重点文章
+- PCB copper plating — through-hole panel plating: a 50 kW pulsed configuration：https://maichong.nhpwr.com/en/news/case/case-pcb-0000-5458.html
+- PCB copper plating — through-hole panel plating: a 10 kW pulsed configuration：https://maichong.nhpwr.com/en/news/case/case-pcb-0001-5458.html
+- Sizing a supply for through-hole panel plating: a 30 kW worked example：https://maichong.nhpwr.com/en/news/case/case-pcb-0002-5458.html
+- PCB copper plating — through-hole panel plating: a 5 kW pulsed configuration：https://maichong.nhpwr.com/en/news/case/case-pcb-0003-5458.html
+- PCB copper plating HDI blind-via fill: why the line moved to 4–10 A/dm² peak pulsed output：https://maichong.nhpwr.com/en/news/case/case-pcb-0004-9561.html
+- Sizing a supply for HDI blind-via fill: a 10 kW worked example：https://maichong.nhpwr.com/en/news/case/case-pcb-0005-9561.html
+- PCB copper plating HDI blind-via fill: why the line moved to 4–10 A/dm² peak pulsed output：https://maichong.nhpwr.com/en/news/case/case-pcb-0006-9561.html
+- PCB copper plating — HDI blind-via fill: a 5 kW pulsed configuration：https://maichong.nhpwr.com/en/news/case/case-pcb-0007-9561.html
+- PCB copper plating — flexible circuit reel-to-reel plating: a 50 kW pulsed configuration：https://maichong.nhpwr.com/en/news/case/case-pcb-0008-3174.html
+- PCB copper plating — flexible circuit reel-to-reel plating: a 10 kW pulsed configuration：https://maichong.nhpwr.com/en/news/case/case-pcb-0009-3174.html
+- PCB copper plating — flexible circuit reel-to-reel plating: a 30 kW pulsed configuration：https://maichong.nhpwr.com/en/news/case/case-pcb-0010-3174.html
+- Sizing a supply for flexible circuit reel-to-reel plating: a 5 kW worked example：https://maichong.nhpwr.com/en/news/case/case-pcb-0011-3174.html
+
+## 说明
+- 产品参数为额定条件下的保证值，峰值与波形可按工艺调整。
+- 文章中的工艺参数为行业常规窗口，实施前请做小样验证。
+- 引用请注明来源：济南能华机电设备有限公司（https://maichong.nhpwr.com/en/）。
