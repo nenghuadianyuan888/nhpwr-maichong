@@ -18,7 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Pages 站点上限 1GB：排除 .git / 构建工具目录，只发布静态产物
       - name: Stage site files
         run: |
           mkdir -p _site
