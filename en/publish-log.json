@@ -1,8 +1,19 @@
 {
- "built_utc": "2026-12-22 14:34 UTC",
+ "built_utc": "2026-12-23 07:10 UTC",
  "lang": "en",
  "site": "maichong",
- "pages": 19954,
- "articles": 9500,
- "new_urls": []
+ "pages": 19964,
+ "articles": 9510,
+ "new_urls": [
+  "/news/guide/guide-pcb-9500-7631.html",
+  "/news/guide/guide-pcb-9501-8290.html",
+  "/news/guide/guide-pcb-9502-7373.html",
+  "/news/guide/guide-pcb-9503-1023.html",
+  "/news/guide/guide-pcb-9504-5338.html",
+  "/news/guide/guide-pcb-9505-8885.html",
+  "/news/guide/guide-pcb-9506-8728.html",
+  "/news/guide/guide-pcb-9507-7510.html",
+  "/news/guide/guide-pcb-9508-1942.html",
+  "/news/guide/guide-pcb-9509-5815.html"
+ ]
 }
