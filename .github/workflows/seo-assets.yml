@@ -2,6 +2,10 @@ name: SEO Missing Assets
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'seo/trigger.txt'
+      - '.github/workflows/seo-assets.yml'
 
 permissions:
   contents: write
