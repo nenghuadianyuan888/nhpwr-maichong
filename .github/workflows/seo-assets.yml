@@ -1,0 +1,34 @@
+name: SEO Missing Assets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'seo/gen_assets.py'
+      - '.github/workflows/seo-assets.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-assets
+  cancel-in-progress: true
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore missing assets
+        run: python3 seo/gen_assets.py
+      - name: Commit if changed
+        run: |
+          git config user.name "seo-bot"
+          git config user.email "seo-bot@users.noreply.github.com"
+          git add assets
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "SEO: 补齐缺失的微信二维码静态资源（修复全站 4 万处坏图）"
+            git push
+          fi
